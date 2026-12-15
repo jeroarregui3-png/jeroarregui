@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio — Jerónimo Arregui · Edición y producción de video</title>
+<meta name="description" content="Portfolio de edición y producción de video: piezas gastronómicas, informativas, humorísticas, eventos y publicidad, para redes, YouTube y webs.">
+<style>
+  /* ===================== PALETA: AZUL NÁUTICO + CREMA ===================== */
+  :root{
+    --bg:#ebe5d6;
+    --surface:#f5f0e4;
+    --ink:#172636;
+    --muted:#5f6a73;
+    --line:#cfc8b5;
+    --accent:#2c4f73;
+    --accent-2:#7d9bb8;
+    --deep:#16283a;
+    --dot:rgba(23,38,54,.13);
+    --frame-bg:#dad3c1;
+    --shadow:0 30px 60px -32px rgba(22,38,54,.5);
+  }
+
+  :root{
+    --maxw:1240px;
+    --pad:clamp(20px, 4vw, 48px);
+    --grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+    font-weight:400;line-height:1.5;
+    overflow-x:clip;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    transition:background-color .45s ease,color .45s ease;
+  }
+  /* Grano de papel sobre toda la página */
+  body::after{
+    content:"";position:fixed;inset:0;z-index:200;pointer-events:none;
+    background-image:var(--grain);opacity:.2;mix-blend-mode:multiply;
+  }
+  body.locked{overflow:hidden}
+  a{color:inherit}
+  video{display:block;max-width:100%}
+  button{font:inherit}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+
+  /* ===================== HEADER ===================== */
+  .site-header{
+    position:sticky;top:0;z-index:50;
+    display:flex;align-items:center;justify-content:space-between;
+    padding:16px var(--pad);
+    background:color-mix(in srgb, var(--bg) 84%, transparent);
+    backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+    border-bottom:1px solid var(--line);
+    transition:background-color .45s ease,border-color .45s ease;
+  }
+  .brand{
+    text-decoration:none;font-weight:600;letter-spacing:.07em;
+    text-transform:uppercase;font-size:.84rem;white-space:nowrap;
+  }
+  .brand span{color:var(--accent)}
+  .site-nav{display:flex;align-items:center}
+  .site-nav a{
+    margin-left:28px;text-decoration:none;font-size:.86rem;color:var(--muted);
+    transition:color .2s ease;
+  }
+  .site-nav a:hover{color:var(--ink)}
+
+  /* ---------- "Sobre mí": panel desplegable desde el nombre ---------- */
+  .brand-wrap{position:relative;display:flex;align-items:center}
+  .about-toggle{
+    width:26px;height:26px;margin-left:2px;padding:0;border:0;border-radius:50%;
+    background:transparent;color:var(--muted);cursor:pointer;
+    display:grid;place-items:center;
+    transition:background .2s ease,color .2s ease;
+  }
+  .about-toggle:hover{color:var(--ink);background:color-mix(in srgb, var(--ink) 8%, transparent)}
+  .about-toggle svg{transition:transform .25s ease}
+  .brand-wrap.open .about-toggle{color:var(--accent)}
+  .brand-wrap.open .about-toggle svg{transform:rotate(180deg)}
+  .about-panel{
+    position:absolute;top:calc(100% + 12px);left:-8px;z-index:60;
+    width:min(420px, calc(100vw - 36px));
+    padding:20px 20px 16px;
+    background:var(--surface);border:1px solid var(--line);border-radius:20px;
+    box-shadow:0 30px 70px -24px rgba(22,38,54,.45);
+    opacity:0;visibility:hidden;pointer-events:none;
+    transform:translateY(-6px) scale(.98);transform-origin:top left;
+    transition:opacity .22s ease, transform .25s cubic-bezier(.2,.7,.2,1), visibility .22s ease, background-color .45s ease;
+    cursor:default;
+  }
+  .about-panel::before{content:"";position:absolute;left:0;right:0;top:-16px;height:16px}
+  .brand-wrap.open .about-panel{opacity:1;visibility:visible;pointer-events:auto;transform:none}
+  .about-top{display:flex;align-items:center;gap:16px}
+  .about-photo{
+    width:88px;height:106px;flex:0 0 auto;object-fit:cover;
+    border-radius:14px;border:1px solid var(--line);background:var(--frame-bg);
+  }
+  .about-eyebrow{
+    margin:0 0 4px;font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;
+  }
+  .about-name{margin:0 0 4px;font-size:1.2rem;font-weight:500;letter-spacing:-.02em;line-height:1.15}
+  .about-role{margin:0;font-size:.8rem;color:var(--muted);line-height:1.42}
+  .about-bio{margin:15px 0;font-size:.86rem;line-height:1.56;color:var(--ink)}
+  .about-links{display:flex;flex-direction:column;border-top:1px solid var(--line)}
+  .about-links a{
+    display:grid;grid-template-columns:78px 1fr auto;align-items:center;gap:10px;
+    padding:9px 0;border-bottom:1px solid var(--line);
+    text-decoration:none;color:var(--ink);font-size:.82rem;
+    transition:color .2s ease,padding-left .2s ease;
+  }
+  .about-links a:last-child{border-bottom:0;padding-bottom:2px}
+  .about-links a:hover{color:var(--accent);padding-left:4px}
+  .about-links .lbl{font-size:.62rem;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+  .about-links .val{letter-spacing:-.005em;overflow-wrap:anywhere}
+  .about-links .arrow{color:var(--muted)}
+
+  /* ===================== HERO ===================== */
+  .hero{
+    position:relative;isolation:isolate;overflow:hidden;
+    max-width:var(--maxw);margin:0 auto;
+    padding:clamp(44px,7vw,92px) var(--pad) clamp(52px,7vw,88px);
+    display:grid;grid-template-columns:1.08fr .92fr;
+    gap:clamp(32px,6vw,84px);align-items:center;
+  }
+  /* Líneas tipo curvas de nivel */
+  .rings{position:absolute;color:var(--accent);opacity:.36;pointer-events:none;z-index:-1}
+  .rings-hero{right:-170px;top:-130px;width:640px;height:640px}
+  .eyebrow{
+    display:flex;align-items:center;gap:10px;
+    margin:0 0 20px;
+    font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);
+  }
+  .eyebrow::before{content:"";width:26px;height:1px;background:var(--ink);opacity:.45;flex:0 0 auto}
+  h1{
+    margin:0 0 24px;font-weight:300;
+    font-size:clamp(2.35rem,5.2vw,4.5rem);
+    line-height:1.02;letter-spacing:-.035em;
+  }
+  h1 em{font-style:normal;color:var(--accent)}
+  .lead{
+    margin:0 0 32px;max-width:48ch;color:var(--muted);
+    font-size:clamp(1rem,1.2vw,1.08rem);
+  }
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:42px}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:13px 26px;border-radius:999px;text-decoration:none;
+    font-size:.88rem;font-weight:500;border:1px solid var(--ink);
+    transition:all .2s ease;cursor:pointer;
+  }
+  .btn-dark{background:var(--ink);color:var(--bg)}
+  .btn-dark:hover{background:var(--deep);border-color:var(--deep);transform:translateY(-1px);color:#fff}
+  .btn-ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  .btn-ghost:hover{border-color:var(--ink)}
+  /* --- Escenario del hero: carrusel de videos --- */
+  .hero-media{margin:0;justify-self:end;width:min(100%,352px)}
+  .hero-frame{
+    position:relative;display:block;width:100%;aspect-ratio:9/16;
+    padding:0;border:1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+    border-radius:26px;overflow:hidden;background:var(--frame-bg);
+    box-shadow:var(--shadow);cursor:pointer;text-align:left;
+    transition:transform .3s ease, box-shadow .3s ease;
+  }
+  .hero-frame:hover{transform:translateY(-3px)}
+  .hero-frame video{
+    position:absolute;inset:0;width:100%;height:100%;object-fit:cover;
+    opacity:0;transition:opacity .9s ease;
+  }
+  .hero-frame video.active{opacity:1}
+  .hero-overlay{
+    position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;
+    padding:24px 20px 22px;pointer-events:none;
+    background:linear-gradient(180deg,rgba(14,19,11,0) 36%,rgba(14,19,11,.8) 100%);
+  }
+  .hero-tag{
+    font-size:.64rem;letter-spacing:.16em;text-transform:uppercase;
+    color:rgba(255,255,255,.82);margin-bottom:8px;
+  }
+  .hero-caption h3{
+    margin:0 0 6px;color:#fff;font-weight:400;
+    font-size:1.4rem;letter-spacing:-.02em;line-height:1.12;
+  }
+  .hero-caption p{
+    margin:0;color:rgba(255,255,255,.84);
+    font-size:.85rem;line-height:1.42;max-width:31ch;
+  }
+  .hero-pill{
+    position:absolute;top:15px;left:15px;display:inline-flex;align-items:center;gap:6px;
+    padding:6px 11px;border-radius:999px;
+    background:rgba(255,255,255,.9);color:#1c2417;
+    font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;
+    backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  }
+  .hero-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent);animation:pulse 2s ease-in-out infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+  .hero-play{
+    position:absolute;top:13px;right:13px;width:38px;height:38px;border-radius:50%;
+    display:grid;place-items:center;color:#1c2417;
+    background:rgba(255,255,255,.92);box-shadow:0 6px 18px rgba(0,0,0,.18);
+    transition:transform .25s ease;
+  }
+  .hero-frame:hover .hero-play{transform:scale(1.08)}
+  .hero-controls{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-top:14px}
+  .hero-dots{display:flex;align-items:center;gap:4px}
+  .hero-dot{
+    width:32px;height:16px;padding:6px 0;border:0;background:transparent;cursor:pointer;
+  }
+  .hero-dot::before{
+    content:"";display:block;height:3px;border-radius:99px;
+    background:var(--line);transition:background .3s ease;
+  }
+  .hero-dot.active::before{background:var(--accent)}
+  .hero-count{font-size:.72rem;letter-spacing:.12em;color:var(--muted)}
+
+  /* ===================== SECCIONES ===================== */
+  .section{
+    position:relative;isolation:isolate;
+    max-width:var(--maxw);margin:0 auto;
+    padding:clamp(48px,6vw,80px) var(--pad);
+    border-top:1px solid var(--line);
+  }
+  .section-head{
+    display:grid;grid-template-columns:1fr 1fr;
+    gap:16px 32px;align-items:end;margin-bottom:30px;
+  }
+  .section-head .eyebrow{grid-column:1/-1;margin-bottom:2px}
+  h2{
+    margin:0;font-weight:300;
+    font-size:clamp(1.9rem,3.6vw,3rem);
+    line-height:1.05;letter-spacing:-.03em;
+  }
+  .section-head > p:last-child{
+    margin:0;justify-self:end;max-width:46ch;
+    color:var(--muted);font-size:.95rem;
+  }
+
+  /* ===================== TRABAJOS: TIRA ===================== */
+  .rail-bar{
+    display:flex;align-items:center;justify-content:space-between;
+    gap:14px;flex-wrap:wrap;margin-bottom:20px;
+  }
+  .filters{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{
+    border:1px solid var(--line);background:transparent;color:var(--muted);
+    border-radius:999px;padding:8px 17px;font-size:.82rem;cursor:pointer;
+    transition:all .2s ease;
+  }
+  .chip:hover{border-color:var(--ink);color:var(--ink)}
+  .chip.active{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+  .rail-nav{display:flex;gap:8px}
+  .rail-nav button{
+    width:42px;height:42px;border-radius:50%;cursor:pointer;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    display:grid;place-items:center;transition:all .2s ease;
+  }
+  .rail-nav button:hover{border-color:var(--ink);transform:translateY(-1px)}
+  .rail-wrap{position:relative}
+  .rail{
+    display:flex;gap:16px;overflow-x:auto;
+    scroll-snap-type:x proximity;scroll-behavior:smooth;
+    padding:6px 2px 12px;
+    scrollbar-width:none;
+  }
+  .rail::-webkit-scrollbar{display:none}
+  .card{
+    flex:0 0 auto;width:clamp(150px,15.5vw,188px);
+    scroll-snap-align:start;
+    appearance:none;border:0;background:none;padding:0;margin:0;
+    display:flex;flex-direction:column;gap:10px;
+    text-align:left;color:inherit;cursor:pointer;border-radius:16px;
+  }
+  .card.hidden{display:none}
+  .card-media{
+    position:relative;width:100%;aspect-ratio:9/16;
+    border-radius:16px;overflow:hidden;background:var(--frame-bg);
+    border:1px solid color-mix(in srgb, var(--ink) 8%, transparent);
+  }
+  .card-media video{
+    width:100%;height:100%;object-fit:cover;
+    transition:transform .55s cubic-bezier(.2,.7,.2,1);
+  }
+  .card:hover .card-media video,
+  .card:focus-visible .card-media video{transform:scale(1.045)}
+  .card-index{
+    position:absolute;left:9px;top:9px;
+    padding:4px 8px;border-radius:999px;
+    background:rgba(255,255,255,.88);color:#1c2417;
+    font-size:.62rem;letter-spacing:.1em;line-height:1;
+    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  }
+  .card-play{
+    position:absolute;inset:0;display:grid;place-items:center;
+    opacity:0;transition:opacity .25s ease;
+    background:linear-gradient(180deg,rgba(14,19,11,0) 45%,rgba(14,19,11,.4));
+  }
+  .card:hover .card-play,.card:focus-visible .card-play{opacity:1}
+  .play-circle{
+    width:50px;height:50px;border-radius:50%;
+    background:rgba(255,255,255,.94);color:#1c2417;
+    display:grid;place-items:center;
+    box-shadow:0 8px 24px rgba(0,0,0,.22);
+  }
+  .card-dur{
+    position:absolute;right:9px;bottom:9px;
+    background:rgba(14,19,11,.72);color:#fff;
+    font-size:.66rem;letter-spacing:.03em;line-height:1;
+    padding:5px 8px;border-radius:999px;
+    backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px);
+  }
+  .card-info{display:flex;flex-direction:column;gap:4px;padding:0 2px}
+  .card-cat{
+    font-size:.64rem;letter-spacing:.14em;text-transform:uppercase;
+    color:var(--accent);font-weight:600;
+  }
+  .card-info h3{margin:0;font-size:.9rem;font-weight:500;letter-spacing:-.01em;line-height:1.25}
+
+  /* ===================== SERVICIOS ===================== */
+  #servicios{
+    background-image:radial-gradient(var(--dot) 1px, transparent 1.3px);
+    background-size:24px 24px;
+  }
+  .services-grid{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+    gap:18px;margin-top:32px;
+  }
+  .service{
+    background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    padding:22px 22px 24px;
+    transition:transform .25s ease, box-shadow .25s ease, background-color .45s ease, border-color .45s ease;
+  }
+  .service:hover{transform:translateY(-3px);box-shadow:0 18px 36px -24px color-mix(in srgb, var(--ink) 45%, transparent)}
+  .service .num{
+    display:block;margin-bottom:26px;
+    font-size:.72rem;letter-spacing:.14em;color:var(--accent);font-weight:600;
+  }
+  .service h3{margin:0 0 8px;font-size:1.04rem;font-weight:500;letter-spacing:-.01em}
+  .service p{margin:0;color:var(--muted);font-size:.9rem}
+
+  /* ===================== CONTACTO ===================== */
+  #contacto{overflow:hidden}
+  .rings-contact{left:-200px;bottom:-230px;width:560px;height:560px;opacity:.3}
+  .contact-grid{
+    position:relative;z-index:1;
+    display:grid;grid-template-columns:1.1fr .9fr;
+    gap:clamp(32px,6vw,80px);align-items:start;
+  }
+  .contact-copy p{margin:0;max-width:42ch;color:var(--muted);font-size:1rem}
+  .contact-copy .eyebrow{margin-bottom:22px}
+  .contact-copy h2{margin-bottom:20px}
+  .contact-links{display:flex;flex-direction:column;border-top:1px solid var(--ink)}
+  .contact-links a{
+    display:flex;align-items:center;justify-content:space-between;gap:16px;
+    padding:17px 2px;border-bottom:1px solid var(--line);
+    text-decoration:none;transition:padding .25s ease,color .25s ease;
+  }
+  .contact-links a:hover{padding-left:8px;color:var(--accent)}
+  .contact-links small{
+    display:block;font-size:.68rem;letter-spacing:.14em;
+    text-transform:uppercase;color:var(--muted);margin-bottom:2px;
+  }
+  .contact-links b{font-weight:400;font-size:1.02rem;letter-spacing:-.01em}
+  .contact-links .arrow{font-size:1.1rem;transition:transform .25s ease}
+  .contact-links a:hover .arrow{transform:translate(2px,-2px)}
+
+  /* ===================== FOOTER ===================== */
+  .site-footer{
+    max-width:var(--maxw);margin:0 auto;
+    padding:26px var(--pad) 40px;
+    display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px 20px;
+    border-top:1px solid var(--line);
+    font-size:.78rem;color:var(--muted);
+  }
+
+  /* ===================== MODAL ===================== */
+  .modal{
+    position:fixed;inset:0;z-index:100;
+    display:flex;align-items:center;justify-content:center;padding:24px;
+    visibility:hidden;opacity:0;
+    transition:opacity .25s ease, visibility .25s ease;
+  }
+  .modal.open{visibility:visible;opacity:1}
+  .modal-backdrop{
+    position:absolute;inset:0;background:color-mix(in srgb, var(--deep) 78%, transparent);
+    backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);
+  }
+  .modal-panel{
+    position:relative;display:grid;
+    grid-template-columns:minmax(0,auto) minmax(0,1fr);
+    width:min(980px,100%);max-height:min(88vh,860px);
+    background:var(--surface);border:1px solid var(--line);border-radius:24px;overflow:hidden;
+    box-shadow:0 40px 100px -20px rgba(0,0,0,.5);
+    transform:translateY(14px) scale(.98);
+    transition:transform .3s cubic-bezier(.2,.7,.2,1),background-color .45s ease;
+  }
+  .modal.open .modal-panel{transform:none}
+  .modal-video-wrap{
+    display:flex;align-items:center;justify-content:center;
+    height:min(84vh,800px);background:#0c0f0b;
+  }
+  .modal-video-wrap video{height:100%;width:auto;aspect-ratio:9/16;background:#000}
+  .modal-info{
+    display:flex;flex-direction:column;gap:12px;
+    padding:34px 32px 26px;overflow-y:auto;
+  }
+  .modal-info h3{
+    margin:2px 0 0;font-weight:400;font-size:1.75rem;
+    line-height:1.12;letter-spacing:-.025em;
+  }
+  .modal-info p{margin:0;max-width:40ch;color:var(--muted);font-size:.95rem}
+  .modal-nav{
+    margin-top:auto;padding-top:20px;border-top:1px solid var(--line);
+    display:flex;align-items:center;justify-content:space-between;gap:10px;
+  }
+  .modal-nav button{
+    border:1px solid var(--line);background:transparent;color:var(--ink);
+    border-radius:999px;padding:9px 16px;font-size:.8rem;cursor:pointer;
+    transition:all .2s ease;
+  }
+  .modal-nav button:hover{border-color:var(--ink)}
+  .modal-count{font-size:.74rem;letter-spacing:.1em;color:var(--muted)}
+  .modal-close{
+    position:absolute;top:14px;right:14px;z-index:5;
+    width:40px;height:40px;border-radius:50%;border:0;cursor:pointer;
+    background:var(--bg);color:var(--ink);
+    font-size:1.4rem;line-height:1;display:grid;place-items:center;
+    box-shadow:0 4px 16px rgba(0,0,0,.16);
+    transition:transform .2s ease;
+  }
+  .modal-close:hover{transform:scale(1.07)}
+
+  /* ===================== RESPONSIVE ===================== */
+  @media (max-width:1060px){
+    .services-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  }
+  @media (max-width:860px){
+    .hero{grid-template-columns:1fr}
+    .hero-media{justify-self:start;width:min(70%,320px)}
+    .rings-hero{right:-240px;top:auto;bottom:-160px}
+    .section-head{grid-template-columns:1fr}
+    .section-head > p:last-child{justify-self:start}
+    .contact-grid{grid-template-columns:1fr}
+  }
+  @media (max-width:720px){
+    .site-header{padding:14px 16px}
+    .brand{font-size:.76rem;letter-spacing:.05em}
+    .site-nav a{margin-left:12px;font-size:.76rem}
+    .rail-nav{display:none}
+    .card{width:min(44vw,170px)}
+    .hero-dot{width:36px;height:28px;padding:12px 0}
+    .about-toggle{width:30px;height:30px}
+    .filters{gap:7px}
+    .chip{padding:9px 16px}
+    .contact-links a{padding:16px 2px}
+    .modal{padding:10px}
+    .modal-panel{
+      grid-template-columns:1fr;max-height:94vh;overflow-y:auto;
+      border-radius:20px;
+    }
+    .modal-video-wrap{height:auto;padding:16px 0}
+    .modal-video-wrap video{height:min(52vh,540px);width:auto;max-width:100%}
+    .modal-info{padding:22px 22px 20px;overflow:visible}
+    .modal-info h3{font-size:1.45rem}
+    .modal-close{position:fixed;top:22px;right:22px}
+  }
+  @media (max-width:520px){
+    .site-header{padding:14px 14px}
+    .brand{font-size:.7rem;letter-spacing:.04em}
+    .site-nav a{margin-left:9px;font-size:.7rem}
+    .about-toggle{width:26px;height:26px}
+    .about-panel{left:-8px;padding:18px 16px 14px;width:min(400px, calc(100vw - 28px))}
+    .about-photo{width:78px;height:96px}
+    .about-links a{grid-template-columns:72px 1fr auto;font-size:.8rem}
+  }
+  @media (max-width:440px){
+    .services-grid{grid-template-columns:1fr}
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    *,*::before,*::after{transition:none!important;animation:none!important}
+  }
+</style>
+</head>
+<body>
+
+<header class="site-header">
+  <div class="brand-wrap" id="brand-wrap">
+    <a class="brand" href="#top">Jerónimo Arregui<span>.</span></a>
+    <button class="about-toggle" id="about-toggle" type="button" aria-expanded="false" aria-controls="about-panel" aria-label="Ver datos y biografía" title="Sobre mí">
+      <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <div class="about-panel" id="about-panel" role="region" aria-label="Sobre mí">
+      <div class="about-top">
+        <img class="about-photo" src="foto-perfil.jpg" alt="Foto de Jerónimo Arregui" width="88" height="106">
+        <div>
+          <p class="about-eyebrow">Sobre mí</p>
+          <h3 class="about-name">Jerónimo Arregui</h3>
+          <p class="about-role">Edición y producción de video · Corrientes, Argentina</p>
+        </div>
+      </div>
+      <p class="about-bio">Soy editor y productor de video. Me obsesionan los detalles: el plano justo, el sonido preciso y los efectos que suman. Trabajo piezas gastronómicas, informativas, de humor, eventos y publicidad, siempre con una mirada atenta a lo que hay que mostrar.</p>
+      <div class="about-links">
+        <a href="https://wa.me/5493777684152" target="_blank" rel="noopener">
+          <span class="lbl">WhatsApp</span><span class="val">+54 9 3777 684152</span><span class="arrow" aria-hidden="true">↗</span>
+        </a>
+        <a href="https://www.instagram.com/arreguijjj/" target="_blank" rel="noopener">
+          <span class="lbl">Instagram</span><span class="val">@arreguijjj</span><span class="arrow" aria-hidden="true">↗</span>
+        </a>
+        <a href="mailto:jeroarregui@gmail.com">
+          <span class="lbl">Email</span><span class="val">jeroarregui@gmail.com</span><span class="arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </div>
+  <nav class="site-nav" aria-label="Navegación principal">
+    <a href="#trabajos">Trabajos</a>
+    <a href="#servicios">Servicios</a>
+    <a href="#contacto">Contacto</a>
+  </nav>
+</header>
+
+<main id="top">
+
+  <!-- ===== HERO ===== -->
+  <section class="hero">
+    <svg class="rings rings-hero" viewBox="0 0 600 600" fill="none" aria-hidden="true">
+      <g stroke="currentColor" stroke-width="1">
+        <ellipse cx="300" cy="300" rx="296" ry="214" transform="rotate(-18 300 300)"/>
+        <ellipse cx="300" cy="300" rx="262" ry="188" transform="rotate(-18 300 300)"/>
+        <ellipse cx="300" cy="300" rx="228" ry="162" transform="rotate(-18 300 300)"/>
+        <ellipse cx="300" cy="300" rx="194" ry="136" transform="rotate(-18 300 300)"/>
+        <ellipse cx="300" cy="300" rx="160" ry="110" transform="rotate(-18 300 300)"/>
+        <ellipse cx="300" cy="300" rx="126" ry="84" transform="rotate(-18 300 300)"/>
+        <ellipse cx="300" cy="300" rx="92" ry="58" transform="rotate(-18 300 300)"/>
+      </g>
+    </svg>
+
+    <div class="hero-copy">
+      <h1>Edición y producción que se entiende, se interpreta y <em>se comparte</em>.</h1>
+      <p class="lead">Trabajo cualquier estilo —gastronomía, notas, humor, eventos o publicidad— con la misma obsesión: planos justos, sonido preciso y una edición que cuida cada detalle para que el mensaje se entienda y se disfrute.</p>
+      <div class="hero-actions">
+        <a class="btn btn-dark" href="#trabajos">Ver trabajos</a>
+        <a class="btn btn-ghost" href="#contacto">Hablemos</a>
+      </div>
+    </div>
+
+    <figure class="hero-media">
+      <button class="hero-frame" id="hero-frame" type="button" aria-label="Ver el video destacado con sonido">
+        <span class="hero-pill">En loop</span>
+        <span class="hero-play" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="16" height="16"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>
+        </span>
+        <span class="hero-slides" id="hero-slides"></span>
+        <span class="hero-overlay">
+          <span class="hero-tag" id="hero-tag"></span>
+          <span class="hero-caption">
+            <h3 id="hero-title"></h3>
+            <p id="hero-desc"></p>
+          </span>
+        </span>
+      </button>
+      <div class="hero-controls">
+        <div class="hero-dots" id="hero-dots" role="tablist" aria-label="Elegir estilo de video"></div>
+        <span class="hero-count" id="hero-count"></span>
+      </div>
+    </figure>
+  </section>
+
+  <!-- ===== TRABAJOS ===== -->
+  <section class="section" id="trabajos">
+    <div class="section-head">
+      <p class="eyebrow">01 — Trabajos</p>
+      <h2>Selección de piezas</h2>
+      <p>Una tira compacta con todo lo que hago. Deslizala, filtrá por categoría y hacé clic en cualquier pieza para verla con sonido.</p>
+    </div>
+    <div class="rail-bar">
+      <div class="filters" id="filters" role="group" aria-label="Filtrar trabajos por categoría"></div>
+      <div class="rail-nav">
+        <button type="button" id="rail-prev" aria-label="Ver piezas anteriores">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button type="button" id="rail-next" aria-label="Ver más piezas">
+          <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="rail-wrap">
+      <div class="rail" id="rail" tabindex="0" aria-label="Tira de trabajos"></div>
+    </div>
+  </section>
+
+  <!-- ===== SERVICIOS ===== -->
+  <section class="section" id="servicios">
+    <div class="section-head">
+      <p class="eyebrow">02 — Servicios</p>
+      <h2>Qué puedo hacer por tu marca</h2>
+      <p>Del concepto a la entrega final, con foco en redes, YouTube y webs.</p>
+    </div>
+    <div class="services-grid">
+      <article class="service">
+        <span class="num">01</span>
+        <h3>Reels y TikToks</h3>
+        <p>Piezas cortas con gancho inicial, ritmo y llamados a la acción claros.</p>
+      </article>
+      <article class="service">
+        <span class="num">02</span>
+        <h3>Spots publicitarios</h3>
+        <p>Avisos breves para producto, promo o lanzamiento, en horizontal o vertical.</p>
+      </article>
+      <article class="service">
+        <span class="num">03</span>
+        <h3>Informativos y notas</h3>
+        <p>Notas, entrevistas e investigaciones periodísticas para redes, YouTube o webs.</p>
+      </article>
+      <article class="service">
+        <span class="num">04</span>
+        <h3>Eventos y humor</h3>
+        <p>Cobertura de fiestas, cenas y actos, además de piezas de humor y personajes.</p>
+      </article>
+    </div>
+  </section>
+
+  <!-- ===== CONTACTO ===== -->
+  <section class="section" id="contacto">
+    <svg class="rings rings-contact" viewBox="0 0 600 600" fill="none" aria-hidden="true">
+      <g stroke="currentColor" stroke-width="1">
+        <ellipse cx="300" cy="300" rx="296" ry="214" transform="rotate(-18 300 300)"/>
+        <ellipse cx="300" cy="300" rx="262" ry="188" transform="rotate(-18 300 300)"/>
+        <ellipse cx="300" cy="300" rx="228" ry="162" transform="rotate(-18 300 300)"/>
+        <ellipse cx="300" cy="300" rx="194" ry="136" transform="rotate(-18 300 300)"/>
+        <ellipse cx="300" cy="300" rx="160" ry="110" transform="rotate(-18 300 300)"/>
+        <ellipse cx="300" cy="300" rx="126" ry="84" transform="rotate(-18 300 300)"/>
+        <ellipse cx="300" cy="300" rx="92" ry="58" transform="rotate(-18 300 300)"/>
+      </g>
+    </svg>
+    <div class="contact-grid">
+      <div class="contact-copy">
+        <p class="eyebrow">03 — Contacto</p>
+        <h2>¿Armamos tu próximo video?</h2>
+        <p>Contame qué necesitás y te respondo a la brevedad. También podés escribirme directo por WhatsApp o Instagram.</p>
+      </div>
+      <div class="contact-links">
+        <a href="https://wa.me/5493777684152" target="_blank" rel="noopener">
+          <span><small>WhatsApp</small><b>+54 9 3777 684152</b></span>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+        <a href="https://www.instagram.com/arreguijjj/" target="_blank" rel="noopener">
+          <span><small>Instagram</small><b>@arreguijjj</b></span>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+        <a href="mailto:jeroarregui@gmail.com">
+          <span><small>Email</small><b>jeroarregui@gmail.com</b></span>
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <span>© 2026 Jerónimo Arregui · Portfolio de edición y producción de video</span>
+  <span>Del primer plano al último sonido.</span>
+</footer>
+
+<!-- ===== MODAL REPRODUCTOR ===== -->
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Reproductor de video">
+  <div class="modal-backdrop" data-close></div>
+  <div class="modal-panel">
+    <button class="modal-close" id="modal-close" data-close aria-label="Cerrar reproductor">×</button>
+    <div class="modal-video-wrap">
+      <video id="modal-video" controls playsinline preload="auto"></video>
+    </div>
+    <div class="modal-info">
+      <span class="card-cat" id="modal-cat"></span>
+      <h3 id="modal-title"></h3>
+      <p id="modal-desc"></p>
+      <div class="modal-nav">
+        <button type="button" id="modal-prev" aria-label="Video anterior">← Anterior</button>
+        <span class="modal-count" id="modal-count"></span>
+        <button type="button" id="modal-next" aria-label="Video siguiente">Siguiente →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  /* ====== TRABAJOS (todos los videos) ======
+     Para editar títulos, categorías o descripciones, cambiá este listado.
+     El campo "file" tiene que coincidir EXACTO con el nombre del archivo. */
+  const TRABAJOS = [
+    { file:"cena show 3.mp4",                        title:"Reina Disco Pub",                cat:"Eventos",       desc:"Cobertura del evento en Reina Disco Pub: momentos, entrevistas y clima de la noche en formato vertical." },
+    { file:"supermax 3.mp4",                         title:"Supermax",                       cat:"Gastronomía",   desc:"Pieza publicitaria para supermercado, con foco en producto y oferta." },
+    { file:"oh my dog 2.mp4",                        title:"Oh My Dog",                      cat:"Gastronomía",   desc:"Contenido para local gastronómico: producto, preparación y detalle." },
+    { file:"Trayectoria Silvia Medina.mp4",          title:"Consultorio Psicopedagógico",    cat:"Institucional", desc:"Presentación de trayectoria profesional del consultorio psicopedagógico, en formato vertical." },
+    { file:"fiesta fucsia 2.mp4",                    title:"Fiesta Fuxsia",                  cat:"Eventos",       desc:"Aftermovie vertical de la fiesta: energía, gente y momentos destacados." },
+    { file:"publicidad el libertador 2.mp4",         title:"Diario El Libertador",           cat:"Marcas",        desc:"Spot publicitario breve con formato de nota en la calle para Diario El Libertador." },
+    { file:"golden mariano.mp4",                     title:"Reel de Instagram",              cat:"Estilo de Vida", desc:"Reel de Instagram de entretenimiento y personaje, con mirada cercana y ritmo de redes." },
+    { file:"review condor trexx 1.mp4",              title:"Cóndor by Trexx",                cat:"Reviews",       desc:"Review de producto Cóndor by Trexx, con el ritmo y el formato de las redes." },
+    { file:"lenoni publi 1.mp4",                     title:"Lenoni",                         cat:"Marcas",        desc:"Pieza publicitaria de marca Lenoni en formato vertical." },
+    { file:"album mcdonalds tapadas.mp4",            title:"Informe de Figuritas by Cubo Contenidos", cat:"Informativo", desc:"Informe de figuritas con las tapadas como gancho, para McDonald's." },
+    { file:"public mc 3.mp4",                        title:"McDonald's",                     cat:"Gastronomía",   desc:"Publicidad para McDonald's: producto, promo y llamado a la acción." },
+    { file:"album comunitario full 2.mp4",           title:"Informe de Figuritas by Cubo Contenidos", cat:"Informativo", desc:"Informe de figuritas en clave comunitaria: participación y encuentro." },
+    { file:"25 de mayo jardin correcciones 2.mp4",   title:"Escuela Taragüí",                cat:"Institucional", desc:"Registro del acto escolar por el 25 de Mayo en la Escuela Taragüí, edición final." }
+  ];
+
+  /* ====== PORTADA: videos que se adaptan a cada estilo ====== */
+  const HERO_SLIDES = [
+    { file:"lenoni publi 1.mp4",               tag:"01 · Gastronomía",   title:"Mostrando tu local",          desc:"Videos gastronómicos: producto, ambiente y detalle, con foco en lo que hace único a tu local." },
+    { file:"fiesta fucsia 2.mp4",              tag:"02 · Humor",         title:"Humorísticos y cómicos",      desc:"Piezas de humor y entretenimiento con personajes, gags y ritmo de redes." },
+    { file:"supermax 3.mp4",                   tag:"03 · Review",        title:"Reviews y recomendaciones",   desc:"Videos de review: análisis de producto y recomendaciones con ritmo de redes." },
+    { file:"Trayectoria Silvia Medina.mp4",    tag:"04 · Institucional", title:"Institucional y trayectoria", desc:"Videos institucionales: presentaciones, trayectorias profesionales y piezas de comunidad." },
+    { file:"public mc 3.mp4",                  tag:"05 · Publicitario",  title:"Publicitario y promocional",  desc:"Spots y promociones pensados para vertical, con mensaje claro y llamado a la acción." },
+    { file:"golden mariano.mp4",               tag:"06 · Estilo de vida", title:"Videos personales y estilo de vida", desc:"Contenido personal y de estilo de vida, con mirada cercana, personajes y ritmo de TikTok." }
+  ];
+  const HERO_INTERVAL = 6500;
+
+  const CATEGORIAS = ["Todos","Gastronomía","Eventos","Institucional","Marcas","Reviews","Informativo","Estilo de Vida"];
+
+  const rail = document.getElementById('rail');
+  const filtersEl = document.getElementById('filters');
+  const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const canHover = window.matchMedia('(hover: hover) and (pointer: fine)');
+
+  const pad2 = n => String(n).padStart(2,'0');
+  const fmtTime = s => {
+    if (!isFinite(s) || s <= 0) return '';
+    const m = Math.floor(s/60), r = Math.round(s%60);
+    return m + ':' + pad2(r);
+  };
+
+  /* ====== FILTROS ====== */
+  CATEGORIAS.forEach(cat => {
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip' + (cat === 'Todos' ? ' active' : '');
+    b.textContent = cat;
+    b.dataset.filter = cat;
+    b.addEventListener('click', () => {
+      filtersEl.querySelectorAll('.chip').forEach(c => c.classList.toggle('active', c === b));
+      rail.querySelectorAll('.card').forEach(card => {
+        card.classList.toggle('hidden', !(cat === 'Todos' || card.dataset.cat === cat));
+      });
+      rail.scrollTo({ left: 0, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+    });
+    filtersEl.appendChild(b);
+  });
+
+  /* ====== TIRA DE TRABAJOS ====== */
+  const PLAY_ICON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+
+  TRABAJOS.forEach((t, i) => {
+    const card = document.createElement('button');
+    card.type = 'button';
+    card.className = 'card';
+    card.dataset.cat = t.cat;
+    card.dataset.index = i;
+    card.setAttribute('aria-label', 'Reproducir video: ' + t.title);
+
+    const media = document.createElement('div');
+    media.className = 'card-media';
+
+    const v = document.createElement('video');
+    v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'metadata';
+    v.src = encodeURI(t.file) + '#t=0.1';
+    v.setAttribute('aria-hidden', 'true'); v.tabIndex = -1;
+
+    const idx = document.createElement('span');
+    idx.className = 'card-index';
+    idx.textContent = pad2(i + 1);
+
+    const play = document.createElement('div');
+    play.className = 'card-play';
+    play.innerHTML = '<span class="play-circle">' + PLAY_ICON + '</span>';
+
+    const dur = document.createElement('span');
+    dur.className = 'card-dur';
+    v.addEventListener('loadedmetadata', () => { dur.textContent = fmtTime(v.duration); });
+
+    media.append(v, idx, play, dur);
+
+    const info = document.createElement('div');
+    info.className = 'card-info';
+    info.innerHTML = '<span class="card-cat"></span><h3></h3>';
+    info.querySelector('.card-cat').textContent = t.cat;
+    info.querySelector('h3').textContent = t.title;
+
+    card.append(media, info);
+
+    card.addEventListener('mouseenter', () => {
+      if (canHover.matches && !reduceMotion.matches) v.play().catch(() => {});
+    });
+    card.addEventListener('mouseleave', () => {
+      v.pause();
+      try { v.currentTime = 0.1; } catch (e) {}
+    });
+    card.addEventListener('click', () => openModal(i));
+
+    rail.appendChild(card);
+  });
+
+  const railPrev = document.getElementById('rail-prev');
+  const railNext = document.getElementById('rail-next');
+  function railStep(dir) {
+    const amount = Math.max(220, rail.clientWidth * 0.8);
+    rail.scrollBy({ left: dir * amount, behavior: reduceMotion.matches ? 'auto' : 'smooth' });
+  }
+  railPrev.addEventListener('click', () => railStep(-1));
+  railNext.addEventListener('click', () => railStep(1));
+
+  /* ====== PORTADA: carrusel ====== */
+  const heroFrame = document.getElementById('hero-frame');
+  const heroSlidesEl = document.getElementById('hero-slides');
+  const heroDotsEl = document.getElementById('hero-dots');
+  const heroTag = document.getElementById('hero-tag');
+  const heroTitle = document.getElementById('hero-title');
+  const heroDesc = document.getElementById('hero-desc');
+  const heroCount = document.getElementById('hero-count');
+  const heroVideos = [];
+  const heroDots = [];
+  let heroIdx = 0;
+  let heroTimer = null;
+
+  HERO_SLIDES.forEach((s, i) => {
+    const v = document.createElement('video');
+    v.muted = true; v.loop = true; v.playsInline = true; v.preload = 'metadata';
+    v.src = encodeURI(s.file);
+    v.setAttribute('aria-hidden', 'true');
+    v.tabIndex = -1;
+    heroSlidesEl.appendChild(v);
+    heroVideos.push(v);
+
+    const dot = document.createElement('button');
+    dot.type = 'button';
+    dot.className = 'hero-dot';
+    dot.setAttribute('role', 'tab');
+    dot.setAttribute('aria-label', 'Ver estilo: ' + s.title);
+    dot.addEventListener('click', () => { showHero(i); resetHeroTimer(); });
+    heroDotsEl.appendChild(dot);
+    heroDots.push(dot);
+  });
+
+  function showHero(i, play) {
+    heroIdx = (i + HERO_SLIDES.length) % HERO_SLIDES.length;
+    const s = HERO_SLIDES[heroIdx];
+    heroTag.textContent = s.tag;
+    heroTitle.textContent = s.title;
+    heroDesc.textContent = s.desc;
+    heroCount.textContent = pad2(heroIdx + 1) + ' / ' + pad2(HERO_SLIDES.length);
+    heroVideos.forEach((v, k) => {
+      const on = k === heroIdx;
+      v.classList.toggle('active', on);
+      if (on) {
+        try { v.currentTime = 0; } catch (e) {}
+        if (play !== false && !reduceMotion.matches) {
+          if (v.preload !== 'auto') { v.preload = 'auto'; v.load(); }
+          v.play().catch(() => {});
+        }
+      } else {
+        v.pause();
+        try { v.currentTime = 0; } catch (e) {}
+      }
+    });
+    heroDots.forEach((d, k) => {
+      d.classList.toggle('active', k === heroIdx);
+      d.setAttribute('aria-selected', String(k === heroIdx));
+    });
+  }
+  function resetHeroTimer() {
+    if (heroTimer) clearInterval(heroTimer);
+    heroTimer = null;
+    if (!reduceMotion.matches) {
+      heroTimer = setInterval(() => showHero(heroIdx + 1), HERO_INTERVAL);
+    }
+  }
+  heroFrame.addEventListener('click', () => {
+    const file = HERO_SLIDES[heroIdx].file;
+    const idx = TRABAJOS.findIndex(t => t.file === file);
+    if (idx >= 0) openModal(idx);
+  });
+  showHero(0);
+  resetHeroTimer();
+
+  /* ====== MODAL ====== */
+  const modal        = document.getElementById('modal');
+  const modalVideo   = document.getElementById('modal-video');
+  const modalTitle   = document.getElementById('modal-title');
+  const modalCat     = document.getElementById('modal-cat');
+  const modalDesc    = document.getElementById('modal-desc');
+  const modalCount   = document.getElementById('modal-count');
+  const modalClose   = document.getElementById('modal-close');
+  const modalPrev    = document.getElementById('modal-prev');
+  const modalNext    = document.getElementById('modal-next');
+  let currentIndex = 0;
+
+  function openModal(i) {
+    currentIndex = (i + TRABAJOS.length) % TRABAJOS.length;
+    const t = TRABAJOS[currentIndex];
+    modalCat.textContent = t.cat;
+    modalTitle.textContent = t.title;
+    modalDesc.textContent = t.desc;
+    modalCount.textContent = pad2(currentIndex + 1) + ' / ' + pad2(TRABAJOS.length);
+    modalVideo.src = encodeURI(t.file);
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('locked');
+    const p = modalVideo.play();
+    if (p && p.catch) p.catch(() => {});
+    modalClose.focus();
+  }
+
+  function closeModal() {
+    modalVideo.pause();
+    modalVideo.removeAttribute('src');
+    modalVideo.load();
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('locked');
+    const card = rail.querySelector('.card[data-index="' + currentIndex + '"]');
+    if (card && !card.classList.contains('hidden')) card.focus();
+  }
+
+  modal.querySelectorAll('[data-close]').forEach(el => el.addEventListener('click', closeModal));
+  modalPrev.addEventListener('click', () => openModal(currentIndex - 1));
+  modalNext.addEventListener('click', () => openModal(currentIndex + 1));
+
+  document.addEventListener('keydown', e => {
+    if (!modal.classList.contains('open')) return;
+    if (e.key === 'Escape') closeModal();
+    if (e.key === 'ArrowLeft') openModal(currentIndex - 1);
+    if (e.key === 'ArrowRight') openModal(currentIndex + 1);
+  });
+
+  /* ====== "SOBRE MÍ": panel desde el nombre ====== */
+  const brandWrap = document.getElementById('brand-wrap');
+  const aboutToggle = document.getElementById('about-toggle');
+  let aboutCloseTimer = null;
+
+  function setAbout(open) {
+    brandWrap.classList.toggle('open', open);
+    aboutToggle.setAttribute('aria-expanded', String(open));
+  }
+  aboutToggle.addEventListener('click', e => {
+    e.stopPropagation();
+    setAbout(!brandWrap.classList.contains('open'));
+  });
+  brandWrap.addEventListener('mouseenter', () => {
+    if (!canHover.matches) return;
+    clearTimeout(aboutCloseTimer);
+    setAbout(true);
+  });
+  brandWrap.addEventListener('mouseleave', () => {
+    if (!canHover.matches) return;
+    clearTimeout(aboutCloseTimer);
+    aboutCloseTimer = setTimeout(() => setAbout(false), 180);
+  });
+  document.addEventListener('click', e => {
+    if (!brandWrap.contains(e.target)) setAbout(false);
+  });
+  brandWrap.addEventListener('focusout', () => {
+    setTimeout(() => {
+      if (!brandWrap.contains(document.activeElement)) setAbout(false);
+    }, 0);
+  });
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && brandWrap.classList.contains('open')) {
+      setAbout(false);
+      aboutToggle.focus();
+    }
+  });
+  try {
+    if (new URLSearchParams(location.search).has('about')) setAbout(true);
+  } catch (e) {}
+</script>
+</body>
+</html>
